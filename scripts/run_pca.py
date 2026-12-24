@@ -10,8 +10,8 @@ Steps, all fixed by the pre-registration:
      windows, score the validation windows, calibrate the threshold on the
      normal validation windows (maximum rule, five false alerts per rolling
      12 hours), and measure event recall.
-  4. Select the setting with the highest event recall; ties go to fewer
-     components. Save the model, its threshold and a results record.
+  4. Select the setting with the highest event recall; ties go to the
+     highest validation AUPRC. Save the model, its threshold and a results record.
 
 Opens training and validation files only. The held-out files stay sealed:
 data.py refuses them.
@@ -91,6 +91,7 @@ def main() -> None:
         models[v] = det
         print(f"  variance {v:.2f}: {det.n_components:>3} components | recall "
               f"{res['events_detected']}/{res['events']} = {res['event_recall']:.2f} | "
+              f"AUPRC {res['auprc']:.4f} | "
               f"peak false alerts {res['peak_false_alerts_12h']} | "
               f"average {res['average_false_alerts_12h']:.2f} per 12 h | "
               f"threshold {res['threshold']:.4g} | {row['seconds']} s", flush=True)

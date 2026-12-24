@@ -9,12 +9,14 @@ average false-alert rate at the same threshold is reported alongside, for the
 registered sensitivity check.
 
 ``select`` applies the registered selection rule: highest validation event
-recall at the alert budget; ties go to the simpler model.
+recall at the alert budget, ties broken by validation AUPRC. A tie on both
+goes to the simpler model (not registered; needed only to make the rule total).
 """
 from __future__ import annotations
 
 import numpy as np
 import pandas as pd
+from sklearn.metrics import average_precision_score
 
 from .alerts import (
     average_false_alerts,
@@ -23,6 +25,16 @@ from .alerts import (
     merge_alerts,
     peak_false_alerts,
 )
+
+
+def window_auprc(scores, meta: pd.DataFrame) -> float:
+    """Area under the precision-recall curve over windows, with no point adjustment.
+
+    Uses the window labels directly, so it does not depend on any threshold.
+    Computed as average precision. NaN if no window is labelled attack.
+    """
+    labels = meta["attack"].to_numpy(dtype=bool)
+    return float(average_precision_score(labels, np.asarray(scores, dtype=float))) if labels.any() else float("nan")
 
 
 def evaluate(scores, meta: pd.DataFrame, events: pd.DataFrame, normal_hours_total: float) -> dict:
@@ -36,6 +48,7 @@ def evaluate(scores, meta: pd.DataFrame, events: pd.DataFrame, normal_hours_tota
         "events": int(len(events)),
         "events_detected": int(detected.sum()),
         "event_recall": float(detected.mean()) if len(events) else float("nan"),
+        "auprc": window_auprc(scores, meta),
         "alerts": int(len(alerts)),
         "true_alerts": int(alerts["is_true"].sum()),
         "false_alerts": int((~alerts["is_true"]).sum()),
@@ -48,12 +61,12 @@ def evaluate(scores, meta: pd.DataFrame, events: pd.DataFrame, normal_hours_tota
 
 
 def select(rows: list[dict]) -> dict:
-    """Highest event recall; ties go to the smallest ``complexity``.
+    """Highest event recall; ties go to the highest AUPRC, then the smallest ``complexity``.
 
-    Each row needs ``events_detected`` and ``complexity``. Recall is compared
+    Each row needs ``events_detected``, ``auprc`` and ``complexity``. Recall is compared
     as a count of detected events (every setting is scored on the same
     events), so floating-point noise cannot split a tie.
     """
     if not rows:
         raise ValueError("nothing to select from")
-    return min(rows, key=lambda r: (-r["events_detected"], r["complexity"]))
+    return min(rows, key=lambda r: (-r["events_detected"], -r["auprc"], r["complexity"]))

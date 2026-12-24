@@ -99,12 +99,21 @@ def normal_hours(df: pd.DataFrame) -> float:
     return float((df["attack"].to_numpy() == 0).sum()) / 3600.0
 
 
-def attack_events(df: pd.DataFrame, file: str) -> pd.DataFrame:
-    """Labelled attack events in one raw HAI file: one row per contiguous run of attack seconds."""
+def attack_events(df: pd.DataFrame, file: str, merge_gap_s: int = MERGE_GAP_S) -> pd.DataFrame:
+    """Labelled attack events in one raw HAI file.
+
+    An event is a contiguous run of attack seconds. Runs separated by fewer
+    than ``merge_gap_s`` unlabelled seconds are one event, as registered.
+    """
     t = pd.to_datetime(df["time"]).reset_index(drop=True)
     a = df["attack"].to_numpy() > 0
     edges = np.flatnonzero(np.diff(np.concatenate(([0], a.astype(int), [0]))))
     starts, ends = edges[::2], edges[1::2] - 1
+    if len(starts) > 1:
+        unlabelled = _seconds(t.iloc[starts[1:]]) - _seconds(t.iloc[ends[:-1]]) - 1
+        split = unlabelled >= merge_gap_s
+        starts = starts[np.concatenate(([True], split))]
+        ends = ends[np.concatenate((split, [True]))]
     return pd.DataFrame({
         "file": file,
         "event": np.arange(1, len(starts) + 1),

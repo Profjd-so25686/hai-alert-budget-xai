@@ -39,7 +39,7 @@ detectors:
     learning_rate: 0.001
     early_stopping_patience: 10
     max_epochs: 200
-  selection: highest validation event recall at the alert budget; ties go to the simpler model
+  selection: highest validation event recall at the alert budget; ties broken by validation AUPRC
 seeds:                                        # P9
   models: [101, 202, 303, 404, 505]
   primary: 101

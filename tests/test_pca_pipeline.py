@@ -127,8 +127,10 @@ def test_evaluate_handles_no_detected_events():
     assert r["events_detected"] == 0 and r["detected_event_ids"] == []
 
 
-def test_select_prefers_recall_then_simplicity():
-    rows = [{"events_detected": 10, "complexity": 30},
-            {"events_detected": 12, "complexity": 50},
-            {"events_detected": 12, "complexity": 20}]
-    assert select(rows)["complexity"] == 20
+def test_select_prefers_recall_then_auprc_then_simplicity():
+    rows = [{"events_detected": 10, "auprc": 0.9, "complexity": 30},
+            {"events_detected": 12, "auprc": 0.6, "complexity": 50},
+            {"events_detected": 12, "auprc": 0.5, "complexity": 20}]
+    assert select(rows)["complexity"] == 50                   # AUPRC decides, not simplicity
+    rows[2]["auprc"] = 0.6
+    assert select(rows)["complexity"] == 20                   # a tie on both goes to the simpler
