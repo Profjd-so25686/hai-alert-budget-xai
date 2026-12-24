@@ -36,6 +36,17 @@ def mean_path_length_by_trees(forest: IsolationForest, X) -> np.ndarray:
     return depth / len(forest.estimators_)
 
 
+def background_sample(X_train: np.ndarray, size: int, seed: int) -> np.ndarray:
+    """Background windows shared by both explainers: a uniform random draw from the training windows."""
+    X_train = np.asarray(X_train)
+    return X_train[np.random.default_rng(seed).choice(len(X_train), size, replace=False)]
+
+
+def projected_hours(seconds_per_window: list[float], windows_per_run: int) -> float:
+    """CPU hours to explain every window with every model; one entry per model run."""
+    return float(sum(seconds_per_window)) * windows_per_run / 3600.0
+
+
 def tag_totals(values: np.ndarray, columns: list[str]) -> tuple[np.ndarray, list[str]]:
     """Sum feature attributions to one value per tag (features are named '<tag>__<stat>')."""
     tags = list(dict.fromkeys(c.split("__")[0] for c in columns))
