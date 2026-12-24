@@ -1,0 +1,177 @@
+{
+  "run_utc": "2026-12-24T13:24:14+00:00",
+  "git_commit": "8bc1a37",
+  "python": "3.12.10",
+  "numpy": "2.5.4",
+  "scikit_learn": "1.9.1",
+  "torch": "2.15.0+cpu",
+  "shap": "0.54.1",
+  "machine": "Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",
+  "threads": 1,
+  "windows_timed": 10,
+  "windows_per_run": 1638,
+  "limit_cpu_hours": 24.0,
+  "totals_cpu_hours": {
+    "proposed": 16.38,
+    "fallback": 8.5
+  },
+  "decision": "proposed",
+  "background_windows": 100,
+  "kernelshap_nsamples": 2838,
+  "models": [
+    {
+      "setting": "proposed",
+      "model": "pca_model",
+      "seconds_per_window": 2.769,
+      "relative_additivity_gap": 1.4315889016859238e-15,
+      "hours": 1.26
+    },
+    {
+      "setting": "proposed",
+      "model": "iforest_seed101",
+      "seconds_per_window": 5.453,
+      "relative_additivity_gap": 1.1681753055498787e-16,
+      "hours": 2.481
+    },
+    {
+      "setting": "proposed",
+      "model": "iforest_seed202",
+      "seconds_per_window": 5.316,
+      "relative_additivity_gap": 0.0,
+      "hours": 2.419
+    },
+    {
+      "setting": "proposed",
+      "model": "iforest_seed303",
+      "seconds_per_window": 5.251,
+      "relative_additivity_gap": 0.0,
+      "hours": 2.389
+    },
+    {
+      "setting": "proposed",
+      "model": "iforest_seed404",
+      "seconds_per_window": 5.316,
+      "relative_additivity_gap": 0.0,
+      "hours": 2.419
+    },
+    {
+      "setting": "proposed",
+      "model": "iforest_seed505",
+      "seconds_per_window": 5.274,
+      "relative_additivity_gap": 1.1919047446990081e-16,
+      "hours": 2.4
+    },
+    {
+      "setting": "proposed",
+      "model": "autoencoder_seed101",
+      "seconds_per_window": 1.285,
+      "relative_additivity_gap": 1.2704766287227335e-09,
+      "hours": 0.584
+    },
+    {
+      "setting": "proposed",
+      "model": "autoencoder_seed202",
+      "seconds_per_window": 1.319,
+      "relative_additivity_gap": 1.8486074875922122e-08,
+      "hours": 0.6
+    },
+    {
+      "setting": "proposed",
+      "model": "autoencoder_seed303",
+      "seconds_per_window": 1.334,
+      "relative_additivity_gap": 1.5657625397325439e-07,
+      "hours": 0.607
+    },
+    {
+      "setting": "proposed",
+      "model": "autoencoder_seed404",
+      "seconds_per_window": 1.336,
+      "relative_additivity_gap": 1.0963222021138215e-09,
+      "hours": 0.608
+    },
+    {
+      "setting": "proposed",
+      "model": "autoencoder_seed505",
+      "seconds_per_window": 1.337,
+      "relative_additivity_gap": 5.795510094353374e-10,
+      "hours": 0.608
+    },
+    {
+      "setting": "fallback",
+      "model": "pca_model",
+      "seconds_per_window": 1.427,
+      "relative_additivity_gap": 5.368458381322214e-16,
+      "hours": 0.649
+    },
+    {
+      "setting": "fallback",
+      "model": "iforest_seed101",
+      "seconds_per_window": 2.674,
+      "relative_additivity_gap": 2.3363506110997575e-16,
+      "hours": 1.217
+    },
+    {
+      "setting": "fallback",
+      "model": "iforest_seed202",
+      "seconds_per_window": 2.655,
+      "relative_additivity_gap": 1.1653356859393937e-16,
+      "hours": 1.208
+    },
+    {
+      "setting": "fallback",
+      "model": "iforest_seed303",
+      "seconds_per_window": 2.758,
+      "relative_additivity_gap": 2.363278476138724e-16,
+      "hours": 1.255
+    },
+    {
+      "setting": "fallback",
+      "model": "iforest_seed404",
+      "seconds_per_window": 2.611,
+      "relative_additivity_gap": 1.1882230611860785e-16,
+      "hours": 1.188
+    },
+    {
+      "setting": "fallback",
+      "model": "iforest_seed505",
+      "seconds_per_window": 2.609,
+      "relative_additivity_gap": 1.1919047446990081e-16,
+      "hours": 1.187
+    },
+    {
+      "setting": "fallback",
+      "model": "autoencoder_seed101",
+      "seconds_per_window": 0.689,
+      "relative_additivity_gap": 1.27047662753951e-09,
+      "hours": 0.314
+    },
+    {
+      "setting": "fallback",
+      "model": "autoencoder_seed202",
+      "seconds_per_window": 0.699,
+      "relative_additivity_gap": 1.848607473819013e-08,
+      "hours": 0.318
+    },
+    {
+      "setting": "fallback",
+      "model": "autoencoder_seed303",
+      "seconds_per_window": 0.7,
+      "relative_additivity_gap": 1.5657625397325439e-07,
+      "hours": 0.318
+    },
+    {
+      "setting": "fallback",
+      "model": "autoencoder_seed404",
+      "seconds_per_window": 0.901,
+      "relative_additivity_gap": 1.096322201092792e-09,
+      "hours": 0.41
+    },
+    {
+      "setting": "fallback",
+      "model": "autoencoder_seed505",
+      "seconds_per_window": 0.954,
+      "relative_additivity_gap": 5.795510072763418e-10,
+      "hours": 0.434
+    }
+  ]
+}
