@@ -11,7 +11,8 @@ treat them alike:
 X is always the scaled feature matrix (``windows.apply_scaler``) as a numpy
 array, 395 columns in the study.
 
-PCA and the isolation forest are written. The autoencoder follows.
+The autoencoder is in autoencoder.py, so that PCA and the forest do not need
+PyTorch to be loaded.
 """
 from __future__ import annotations
 

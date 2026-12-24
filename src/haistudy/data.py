@@ -25,7 +25,7 @@ import numpy as np
 import pandas as pd
 
 from .alerts import attack_events, normal_hours
-from .windows import make_windows
+from .windows import fill_short_gaps, make_windows
 
 ROOT = Path(__file__).resolve().parents[2]
 RAW = ROOT / "data" / "raw" / "hai-21.03"
@@ -59,6 +59,7 @@ def load_file(name: str, allow_held_out: bool = False, raw: Path = RAW, derived:
       meta          file, start, end, attack (aligned with features row by row)
       events        one row per labelled attack event (empty for training files)
       normal_hours  hours of normal operation in the raw file
+      gaps          short gaps filled, long gaps left, and windows dropped because of them
     """
     _check(name, allow_held_out)
     derived = Path(derived)
@@ -66,11 +67,17 @@ def load_file(name: str, allow_held_out: bool = False, raw: Path = RAW, derived:
     ev_path = derived / f"{name}.events.parquet"
     info_path = derived / f"{name}.info.json"
 
-    if rebuild or not (win_path.exists() and ev_path.exists() and info_path.exists()):
-        df = read_raw(name, allow_held_out, raw)
+    cached = win_path.exists() and ev_path.exists() and info_path.exists()
+    if cached:                       # a cache written before the gap rule existed is rebuilt once
+        cached = "gaps" in json.loads(info_path.read_text(encoding="utf-8"))
+    if rebuild or not cached:
+        df, gaps = fill_short_gaps(read_raw(name, allow_held_out, raw))
         features, meta = make_windows(df)
         events = attack_events(df, name) if "attack" in df.columns else attack_events(df.assign(attack=0), name)
-        info = {"file": name, "rows": len(df), "windows": len(features),
+        span = pd.to_datetime(df["time"].iloc[[0, -1]])
+        seconds = int((span.iloc[1] - span.iloc[0]).total_seconds()) + 1
+        gaps["windows_dropped"] = max(0, (seconds - 60) // 10 + 1) - len(features)
+        info = {"file": name, "gaps": gaps, "rows": len(df), "windows": len(features),
                 "normal_hours": normal_hours(df) if "attack" in df.columns else len(df) / 3600.0}
         derived.mkdir(parents=True, exist_ok=True)
         pd.concat([meta, features], axis=1).to_parquet(win_path, index=False)
@@ -82,7 +89,7 @@ def load_file(name: str, allow_held_out: bool = False, raw: Path = RAW, derived:
     features = table.drop(columns=["start", "end", "attack"])
     info = json.loads(info_path.read_text(encoding="utf-8"))
     return {"features": features, "meta": meta, "events": pd.read_parquet(ev_path),
-            "normal_hours": float(info["normal_hours"])}
+            "normal_hours": float(info["normal_hours"]), "gaps": info["gaps"]}
 
 
 def load_split(names, allow_held_out: bool = False, **kwargs) -> dict:
@@ -93,4 +100,5 @@ def load_split(names, allow_held_out: bool = False, **kwargs) -> dict:
         "meta": pd.concat([p["meta"] for p in parts], ignore_index=True),
         "events": pd.concat([p["events"] for p in parts], ignore_index=True),
         "normal_hours": float(np.sum([p["normal_hours"] for p in parts])),
+        "gaps": dict(zip(names, (p["gaps"] for p in parts))),
     }

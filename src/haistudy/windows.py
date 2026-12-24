@@ -47,6 +47,32 @@ def continuous_segments(times: pd.Series, step_seconds: int = 1) -> list[tuple[i
     return list(zip(starts.tolist(), ends.tolist()))
 
 
+def fill_short_gaps(df: pd.DataFrame, max_missing: int = 5) -> tuple[pd.DataFrame, dict]:
+    """Forward-fill gaps of up to ``max_missing`` missing seconds, as registered.
+
+    Each missing second repeats the last recorded row, label included. Longer
+    gaps are left alone, and ``continuous_segments`` then keeps every window
+    from spanning them. A recording with no short gap is returned unchanged.
+
+    Also returns counts for the results record: short gaps filled, seconds
+    added, and long gaps left.
+    """
+    t = pd.to_datetime(df[TIME_COLUMN]).reset_index(drop=True)
+    missing = (t.diff().dt.total_seconds().fillna(1).to_numpy() - 1).round().astype(int)
+    short = (missing > 0) & (missing <= max_missing)      # gap lies just before this row
+    counts = {"short_gaps_filled": int(short.sum()), "seconds_filled": int(missing[short].sum()),
+              "long_gaps": int((missing > max_missing).sum())}
+    if not short.any():
+        return df, counts
+    repeats = np.ones(len(df), dtype=int)
+    repeats[np.flatnonzero(short) - 1] += missing[short]
+    rows = np.repeat(np.arange(len(df)), repeats)
+    offset = np.arange(len(rows)) - np.repeat(np.cumsum(repeats) - repeats, repeats)
+    filled = df.iloc[rows].reset_index(drop=True)
+    filled[TIME_COLUMN] = t.iloc[rows].reset_index(drop=True) + pd.to_timedelta(offset, unit="s")
+    return filled, counts
+
+
 def _window_stats(block: np.ndarray) -> np.ndarray:
     """Five features for a block of windows.
 
